@@ -11,5 +11,6 @@ endif()
 message(${LibSRC})
 add_library(${PROJECT_NAME} ${LibSRC})
 add_library(CF ALIAS ${PROJECT_NAME})
+add_compile_options(-Wall -Wextra)
 
 target_include_directories(${PROJECT_NAME} PUBLIC ../include)
