@@ -65,7 +65,7 @@ CFWindow CFCreateWindow(
 		wc.hIcon = LoadIconA(0, MAKEINTRESOURCEA(32517));
 		wc.hInstance = (HINSTANCE)GetModuleHandle(0);
 		wc.lpfnWndProc = (WNDPROC)windowProc;
-		if (windowInfo->appName && windowInfo->appName != "")
+		if (windowInfo->appName && windowInfo->appName[0] != '\0')
 		{
 			wc.lpszClassName = windowInfo->appName;
 		}
@@ -368,7 +368,7 @@ static LRESULT windowProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
 	{
 		event.type = ONUSERINITIALIZE;
 		event.event.ONUSERINITIALIZE.window = window;
-		if (((WindowStruct*)wParam)->wndEvent.OnUserInitialize) ((WindowStruct*)wParam)->wndEvent.OnUserInitialize((CFWindow*)wParam);
+		if (((WindowStruct*)wParam)->wndEvent.OnUserInitialize) ((WindowStruct*)wParam)->wndEvent.OnUserInitialize((CFWindow)wParam);
 		break;
 	}
 	case WM_PAINT:

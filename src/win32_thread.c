@@ -45,8 +45,10 @@ bool resumeThread(thread* Thread)
 
 bool initThread(thread* Thread, THREADCALLBACK func, size_t numArgs, ...)
 {
-	if(Thread == 0) return THREAD_FAILED;
-	if(func == (void*)0) return THREAD_FAILED;
+	if(!Thread) 
+		return THREAD_FAILED;
+	if (!func)
+		return THREAD_FAILED;
     memset(Thread, 0, sizeof(thread));
 	
 	void** data;

@@ -30,7 +30,7 @@
 #endif
 
 #ifndef DEBUG
-#undef __debugbreak() 
+#undef __debugbreak
 #endif
 
 #endif // _WIN32

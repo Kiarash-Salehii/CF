@@ -69,11 +69,13 @@ CFWindow CFCreateWindow(
     int y = _window->wndcnfg.Size.offsetY;
     if(_window->wndcnfg.Size.flags & WC_SIZE_XCENTER)
     {
-        x = XWidthOfScreen(&screen) / 2 - _window->wndcnfg.Size.width / 2;
+        x = (DisplayWidth(display, screen) -
+            _window->wndcnfg.Size.width) / 2;
     }
     if (_window->wndcnfg.Size.flags & WC_SIZE_YCENTER)
     {
-        y = XHeightOfScreen(&screen) / 2 - _window->wndcnfg.Size.height / 2;
+        y = (DisplayHeight(display, screen) -
+            _window->wndcnfg.Size.height) / 2;
     }
 
     _window->wndcnfg.Size.offsetX = x;
@@ -237,7 +239,7 @@ bool pollEvent()
         // Get the key pressed
         char buffer[32];
         KeySym keysym;
-        int len = XLookupString(&xevent.xkey, buffer, sizeof(buffer), &keysym, NULL);
+        int len = XLookupString(&xevent.xkey, buffer, sizeof(buffer) - 1, &keysym, NULL);
 
         event.type = ONUSERKEYDOWN;
 
