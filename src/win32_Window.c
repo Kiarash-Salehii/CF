@@ -624,17 +624,16 @@ static LRESULT windowProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
 	case WM_DROPFILES:
 	{
 		HDROP hDrop = (HDROP)wParam;
-		char **filePaths;
 
 		UINT fileCount = DragQueryFileA(hDrop, 0xFFFFFFFF, NULL, 0);
 
-		filePaths = calloc(fileCount, sizeof(char*));
+		const char** filePaths = calloc(fileCount, sizeof(*filePaths));
+
 		for (UINT i = 0; i < fileCount; i++) {
-			char* filePath;
-			filePath = calloc(MAX_PATH, 1);
+			char* filePath = calloc(MAX_PATH, 1);
+
 			DragQueryFileA(hDrop, i, filePath, MAX_PATH);
-			if(!filePaths[i])
-				filePaths[i] = filePath;
+			filePaths[i] = filePath;
 		}
 
 		event.type = ONUSERDRAGFILE;
