@@ -219,7 +219,7 @@ CFWindow CFCreateWindow(
 	if (_window->wndcnfg.flags & WC_FLAG_ACCEPTDRAGFILES)
 		DragAcceptFiles(_window->win32.m_hWnd, TRUE);
 
-	SendMessageA(_window->win32.m_hWnd, WM_FCREATE, _window, 0);
+	SendMessageA(_window->win32.m_hWnd, WM_FCREATE, 0, (LPARAM)_window);
 
 	/*result.errorIndex = 0;
 	result.message = "";
@@ -341,7 +341,7 @@ static LRESULT windowProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
 		if (Msg == WM_NCCREATE)
 		{
 			const CREATESTRUCT* cs = (const CREATESTRUCT*)lParam;
-			SetWindowLongPtrA(hWnd, GWLP_USERDATA, cs->lpCreateParams);
+			SetWindowLongPtrA(hWnd, GWLP_USERDATA, (LONG_PTR)cs->lpCreateParams);
 			
 			return DefWindowProc(hWnd, Msg, wParam, lParam);
 		}
@@ -366,9 +366,14 @@ static LRESULT windowProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
 	{
 	case WM_FCREATE:
 	{
+		WindowStruct* w = (WindowStruct*)lParam;
+
 		event.type = ONUSERINITIALIZE;
-		event.event.ONUSERINITIALIZE.window = window;
-		if (((WindowStruct*)wParam)->wndEvent.OnUserInitialize) ((WindowStruct*)wParam)->wndEvent.OnUserInitialize((CFWindow)wParam);
+		event.event.ONUSERINITIALIZE.window = (CFWindow)w;
+
+		if (w->wndEvent.OnUserInitialize)
+			w->wndEvent.OnUserInitialize((CFWindow)w);
+
 		break;
 	}
 	case WM_PAINT:
@@ -431,11 +436,6 @@ static LRESULT windowProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
 		event.type = ONUSERRESIZE;
 		*(uint32_t*)&event.event.ONUSERRESIZE = *(uint32_t*)&((WindowStruct*)window)->wndcnfg.Size;
 		((uint32_t*)&event.event.ONUSERRESIZE)[1] = ((uint32_t*)&((WindowStruct*)window)->wndcnfg.Size)[1];
-		/* asm:
-		* movl $_event, %esp
-		* movl 32(%window), 12(%esp)
-		* movl 36(%window), 16(%esp)
-		*/
 		if (((WindowStruct*)window)->wndEvent.OnUserResize) ((WindowStruct*)window)->wndEvent.OnUserResize(window, width, height);
 		break;
 	}
@@ -644,10 +644,9 @@ static LRESULT windowProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
 		if (((WindowStruct*)window)->wndEvent.OnUserDragFile) ((WindowStruct*)window)->wndEvent.OnUserDragFile(window, filePaths, fileCount);
 
 		for (UINT i = 0; i < fileCount; i++)
-		{
-			free(filePaths[i]);
-		}
-		free(filePaths);
+			free((void*)filePaths[i]);
+
+		free((void*)filePaths);
 
 		DragFinish(hDrop); // Free resources
 		break;

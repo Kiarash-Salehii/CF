@@ -74,7 +74,7 @@ extern "C"
 #define MK_XB1 4 // X1 mouse button
 #define MK_XB2 5 // X2 mouse button
 
-	typedef void (*ONUSERDRAGFILECALLBACK)(CFWindow, const char** files, uint32_t count);
+	typedef void (*ONUSERDRAGFILECALLBACK)(CFWindow, const char* const* files, uint32_t count);
 	typedef void (*ONUSERMOUSEMOVECALLBACK)(CFWindow, int x, int y, int key);
 	typedef void (*ONUSERMOUSEWHEELCALLBACK)(CFWindow, int x, int y, int dir);
 	typedef void (*ONUSERMOUSEDOWNCALLBACK)(CFWindow, int x, int y, int keyIndex);
@@ -128,7 +128,7 @@ extern "C"
 		{
 			struct 
 			{
-				const char** files;
+				const char* const* files;
 				uint32_t count;
 			} ONUSERDRAGFILE;
 		
